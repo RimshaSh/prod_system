@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any, TypeVar
+from typing import Any, ClassVar, TypeVar
 
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,25 @@ class DomainEvent:
     incident_id: int | None = None
     actor_id: int | None = None
     occurred_at: datetime = field(default_factory=utcnow)
+
+
+@dataclass(kw_only=True)
+class IncidentEvent(DomainEvent):
+    """An event about one incident. The timeline module records every IncidentEvent.
+
+    Subclasses set ``timeline_type``, can override ``payload()``, and set ``public``
+    (or override ``is_public()``) to control what Viewers can see.
+    """
+
+    incident_id: int
+    timeline_type: ClassVar[str] = "EVENT"
+    public: ClassVar[bool] = True
+
+    def payload(self) -> dict[str, Any]:
+        return {}
+
+    def is_public(self) -> bool:
+        return self.public
 
 
 class Phase(Enum):

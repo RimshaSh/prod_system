@@ -1,8 +1,8 @@
 """Shared pytest fixtures.
 
 Isolation strategy: tests run against a dedicated Postgres database (``incident_test``).
-Migrations run once per session. After every test, all tables are TRUNCATEd with
-``RESTART IDENTITY``. Truncating (instead of rolling back a wrapping transaction) means real
+Migrations run once per session. After every test, all rows are deleted and the id sequences
+are reset. Cleaning up for real (instead of rolling back a wrapping transaction) means real
 commits, after-commit callbacks and concurrency tests (several connections) behave exactly
 as they do in production.
 """
@@ -29,6 +29,9 @@ from sqlalchemy.orm import Session  # noqa: E402
 
 from alembic import command  # noqa: E402
 from app.core.db import Base, SessionLocal, get_engine  # noqa: E402
+from app.wiring import register_all  # noqa: E402
+
+register_all()
 
 API_ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,10 +52,15 @@ def _clean_db() -> Iterator[None]:
 
     login_limiter.reset()
     yield
-    tables = [t.name for t in reversed(Base.metadata.sorted_tables)]
-    if tables:
-        with get_engine().begin() as conn:
-            conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
+    # DELETE + sequence reset is much faster than TRUNCATE for tiny tables.
+    with get_engine().begin() as conn:
+        for table in reversed(Base.metadata.sorted_tables):
+            conn.execute(table.delete())
+            if "id" in table.c and table.c.id.autoincrement:
+                conn.execute(
+                    text("SELECT setval(pg_get_serial_sequence(:t, 'id'), 1, false)"),
+                    {"t": table.name},
+                )
 
 
 @pytest.fixture
