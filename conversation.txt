@@ -117,3 +117,33 @@ Actions:
 
 Next: step 3 (module folders) and step 4 (spec.md and test-cases.md for
 each module).
+
+----------------------------------------------------------------
+[2026-12-17] TURN 3 (continued): ASSISTANT. Steps 3 and 4
+----------------------------------------------------------------
+Created a modules/ folder for each module, each with spec.md and
+test-cases.md:
+  core, auth, users, services, incidents, participants, status-updates,
+  action-items, timeline, postmortems, dashboard, realtime
+Each spec has: purpose, data, API table, numbered business rules (for
+example INC-R6), events and frontend notes. Each test-cases.md has
+numbered IDs (for example INC-TC-21), marks edge cases, and will map 1:1
+to pytest or Vitest test names.
+
+Minor decisions taken by Claude while writing the specs:
+- The first registered user becomes ADMIN (bootstrap); a last-admin and
+  self-demotion guard.
+- Refresh-token rotation with reuse detection; login rate limit.
+- A service with open incidents cannot be archived.
+- Free-form status transitions among the open states; RESOLVED can only
+  be reopened.
+- Status updates don't bump the incident version (avoids conflicts).
+- Updates and timeline entries are immutable; only the author can
+  soft-delete their own notes.
+- Assigning an action item to a non-participant adds them as Responder.
+- Postmortem timeline and action items are read live (not stored);
+  reopening the incident sends the postmortem back to Draft.
+- Realtime is limited to a single API instance in v1 (Redis pub/sub in
+  v2); clients recover gaps via after_seq.
+
+Next: plan.md -> user review.
