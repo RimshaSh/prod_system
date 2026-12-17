@@ -1,0 +1,55 @@
+================================================================
+SESSION CONVERSATION LOG: Production Incident Management System
+Repository: https://github.com/RimshaSh/prod_system
+================================================================
+
+----------------------------------------------------------------
+[2026-12-17] TURN 1: USER
+----------------------------------------------------------------
+Problem statement: When a production system goes down, engineering teams
+need to coordinate people, understand what's broken, communicate updates,
+track actions, and document what happened.
+
+Instructions:
+- Push session exports to the repository progressively; generate
+  conversation.txt and push it too.
+- Claude takes minor decisions. For major decisions, Claude asks with
+  options and recommendations and acts only after approval.
+- Flow:
+  1. requirement.md -> user review
+  2. architecture.md (tech stack) -> review and approval
+  3. Modules, one folder per module
+  4. spec.md and test-cases.md for each module (build against the test
+     cases, cover edge cases)
+  5. plan.md -> user review
+  6. Boilerplate, then the actual code
+  7. Final review before pushing code to GitHub
+
+----------------------------------------------------------------
+[2026-12-17] TURN 1: ASSISTANT
+----------------------------------------------------------------
+Actions:
+- Created requirement.md (draft): problem statement, roles, functional
+  requirements FR-1..FR-9 (auth, service catalog, incident lifecycle,
+  people coordination, status updates, action items, automatic timeline,
+  postmortem, dashboard), non-functional requirements, edge cases,
+  out-of-scope items, assumptions, open questions.
+- Created conversation.txt (this file).
+- Initialized the local git repo, set the remote, and pushed
+  conversation.txt as the first session export. requirement.md is held
+  back until it is approved.
+
+Minor decisions taken:
+- 4 severity levels (SEV1-SEV4) and status flow
+  Investigating -> Identified -> Monitoring -> Resolved.
+- Readable incident IDs (INC-0042).
+- Timeline is append-only and generated automatically from events.
+
+Open questions for the user (major decisions):
+1. Leave Slack, email and paging integrations out of v1?
+2. Is email/password auth enough, or is SSO needed?
+3. Should Viewers log in, or is a public status page needed?
+4. Should open mitigation items block resolving (with IC override), or
+   only warn?
+
+Waiting for: review of requirement.md.
