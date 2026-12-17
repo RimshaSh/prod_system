@@ -22,12 +22,12 @@ from collections.abc import Iterator  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import pytest  # noqa: E402
-from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from alembic import command  # noqa: E402
 from app.core.db import Base, SessionLocal, get_engine  # noqa: E402
 
 API_ROOT = Path(__file__).resolve().parents[1]
@@ -45,13 +45,14 @@ def _migrate() -> None:
 
 @pytest.fixture(autouse=True)
 def _clean_db() -> Iterator[None]:
+    from app.core.ratelimit import login_limiter
+
+    login_limiter.reset()
     yield
     tables = [t.name for t in reversed(Base.metadata.sorted_tables)]
     if tables:
         with get_engine().begin() as conn:
-            conn.execute(
-                text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE")
-            )
+            conn.execute(text(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture

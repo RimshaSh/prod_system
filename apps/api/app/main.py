@@ -3,7 +3,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import models as _models  # noqa: F401  (register all models)
 from app.core.config import get_settings
+from app.core.errors import register_exception_handlers
+from app.modules.auth.router import router as auth_router
+from app.modules.users.router import router as users_router
 
 
 def create_app() -> FastAPI:
@@ -21,10 +25,14 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    register_exception_handlers(app)
 
     @app.get("/api/v1/health", tags=["health"])
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    for r in (auth_router, users_router):
+        app.include_router(r)
 
     return app
 

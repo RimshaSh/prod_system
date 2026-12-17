@@ -1,3 +1,4 @@
 """Model registry: imports every module's models so Base.metadata is complete (used by Alembic)."""
 
-# Module model imports are added phase by phase.
+from app.modules.auth.models import RefreshToken  # noqa: F401
+from app.modules.users.models import Team, User  # noqa: F401
