@@ -147,3 +147,21 @@ Minor decisions taken by Claude while writing the specs:
   v2); clients recover gaps via after_seq.
 
 Next: plan.md -> user review.
+
+----------------------------------------------------------------
+[2026-12-17] TURN 3 (continued): ASSISTANT. Step 5
+----------------------------------------------------------------
+- Checked the environment: Python 3.14 locally, Node 24, Docker 29
+  running, no local psql (Postgres will run in Docker).
+- Drafted plan.md with 9 phases:
+  0 boilerplate; 1 core/auth/users; 2 services/timeline/participants/
+  incidents; 3 status-updates/action-items plus the resolve guard;
+  4 realtime; 5 postmortems/dashboard/seed; 6 OpenAPI contract;
+  7 frontend; 8 hardening and final review.
+- Test cases drive the build: tests are named after test-case IDs.
+  Definition of done: all of a module's test cases pass, ruff and mypy
+  are clean, coverage is at least 80%.
+- Git: docs and conversation.txt are pushed as we go; code is committed
+  locally per phase and pushed only after the final review.
+
+Waiting for: review and approval of plan.md.
