@@ -43,7 +43,9 @@ def test_SVC_TC_06_resolved_incidents_ignored(client: TestClient, db: Session) -
     u, svc = make_user(db), make_service(db)
     inc = declare(client, u, service_ids=[svc.id], severity="SEV1")
     assert set_status(client, u, inc, "RESOLVED").status_code == 200
-    assert client.get(f"/api/v1/services/{svc.id}", headers=auth(u)).json()["health"] == "OPERATIONAL"
+    assert (
+        client.get(f"/api/v1/services/{svc.id}", headers=auth(u)).json()["health"] == "OPERATIONAL"
+    )
 
 
 def test_SVC_TC_07_health_follows_severity(client: TestClient, db: Session) -> None:
@@ -100,7 +102,9 @@ def test_SVC_TC_13_invalid_tier(client: TestClient, db: Session, tier: int) -> N
 @pytest.mark.parametrize("name", ["", "   ", "x" * 101])
 def test_SVC_TC_14_blank_or_long_name(client: TestClient, db: Session, name: str) -> None:
     admin = make_admin(db)
-    assert client.post("/api/v1/services", json={"name": name}, headers=auth(admin)).status_code == 422
+    assert (
+        client.post("/api/v1/services", json={"name": name}, headers=auth(admin)).status_code == 422
+    )
 
 
 def test_SVC_TC_15_unknown_team(client: TestClient, db: Session) -> None:
@@ -108,7 +112,9 @@ def test_SVC_TC_15_unknown_team(client: TestClient, db: Session) -> None:
     res = client.post("/api/v1/services", json={"name": "X", "team_id": 9999}, headers=auth(admin))
     assert res.status_code == 422
     team = make_team(db)
-    ok = client.post("/api/v1/services", json={"name": "X", "team_id": team.id}, headers=auth(admin))
+    ok = client.post(
+        "/api/v1/services", json={"name": "X", "team_id": team.id}, headers=auth(admin)
+    )
     assert ok.status_code == 201
 
 

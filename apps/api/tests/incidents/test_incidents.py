@@ -44,9 +44,7 @@ def test_INC_TC_02_viewer_cannot_declare(client: TestClient, db: Session, svc) -
     assert client.post(BASE, json=body, headers=auth(make_viewer(db))).status_code == 403
 
 
-@pytest.mark.parametrize(
-    ("ids", "code"), [([], None), ([9999], "SERVICE_NOT_FOUND")]
-)
+@pytest.mark.parametrize(("ids", "code"), [([], None), ([9999], "SERVICE_NOT_FOUND")])
 def test_INC_TC_03_05_bad_services(client: TestClient, db: Session, ids, code) -> None:  # type: ignore[no-untyped-def]
     body = {"title": "x", "severity": "SEV1", "service_ids": ids}
     res = client.post(BASE, json=body, headers=auth(make_user(db)))
@@ -101,7 +99,8 @@ def test_INC_TC_29_severity_on_resolved(client: TestClient, db: Session, svc) ->
     inc = declare(client, u, service_ids=[svc.id])
     r = set_status(client, u, inc, "RESOLVED").json()
     res = client.patch(
-        f"{BASE}/{inc['id']}/severity", json={"severity": "SEV1", "version": r["version"]},
+        f"{BASE}/{inc['id']}/severity",
+        json={"severity": "SEV1", "version": r["version"]},
         headers=auth(u),
     )
     assert res.json()["error"]["code"] == "INCIDENT_RESOLVED"
@@ -111,7 +110,8 @@ def test_INC_TC_30_replace_services(client: TestClient, db: Session, svc) -> Non
     u, s2 = make_user(db), make_service(db)
     inc = declare(client, u, service_ids=[svc.id])
     res = client.put(
-        f"{BASE}/{inc['id']}/services", json={"service_ids": [svc.id, s2.id], "version": 1},
+        f"{BASE}/{inc['id']}/services",
+        json={"service_ids": [svc.id, s2.id], "version": 1},
         headers=auth(u),
     )
     assert res.status_code == 200 and len(res.json()["services"]) == 2
@@ -120,10 +120,12 @@ def test_INC_TC_30_replace_services(client: TestClient, db: Session, svc) -> Non
 def test_INC_TC_33_stale_version_rejected(client: TestClient, db: Session, svc) -> None:  # type: ignore[no-untyped-def]
     u = make_user(db)
     inc = declare(client, u, service_ids=[svc.id])
-    client.patch(f"{BASE}/{inc['id']}/status", json={"status": "IDENTIFIED", "version": 1},
-                 headers=auth(u))
-    res = client.patch(f"{BASE}/{inc['id']}/severity", json={"severity": "SEV1", "version": 1},
-                       headers=auth(u))
+    client.patch(
+        f"{BASE}/{inc['id']}/status", json={"status": "IDENTIFIED", "version": 1}, headers=auth(u)
+    )
+    res = client.patch(
+        f"{BASE}/{inc['id']}/severity", json={"severity": "SEV1", "version": 1}, headers=auth(u)
+    )
     assert res.status_code == 409
     assert res.json()["error"]["details"]["version"] == 2
 
@@ -157,7 +159,9 @@ def test_INC_TC_41_46_list_filters(client: TestClient, db: Session, svc) -> None
     b = declare(client, u, service_ids=[svc.id], severity="SEV3", title="Slow UI")
     hdr = auth(u)
     assert client.get(f"{BASE}?severity=SEV1", headers=hdr).json()["total"] == 1
-    assert client.get(f"{BASE}?q=database", headers=hdr).json()["items"][0]["title"] == "Database down"
+    assert (
+        client.get(f"{BASE}?q=database", headers=hdr).json()["items"][0]["title"] == "Database down"
+    )
     assert client.get(f"{BASE}?q=INC-0002", headers=hdr).json()["items"][0]["id"] == b["id"]
     items = client.get(BASE, headers=hdr).json()["items"]
     assert [i["id"] for i in items] == [2, 1]  # newest first
@@ -215,9 +219,11 @@ def test_PAR_TC_19_patch_role_to_ic_refused(client: TestClient, db: Session, svc
     a, b = make_user(db), make_user(db)
     inc = declare(client, a, service_ids=[svc.id])
     client.post(f"{BASE}/{inc['id']}/participants/join", headers=auth(b))
-    res = client.patch(f"{BASE}/{inc['id']}/participants/{b.id}", json={"role": "IC"},
-                       headers=auth(a))
+    res = client.patch(
+        f"{BASE}/{inc['id']}/participants/{b.id}", json={"role": "IC"}, headers=auth(a)
+    )
     assert res.json()["error"]["code"] == "USE_COMMANDER_ENDPOINT"
-    ok = client.patch(f"{BASE}/{inc['id']}/participants/{b.id}", json={"role": "COMMS_LEAD"},
-                      headers=auth(a))
+    ok = client.patch(
+        f"{BASE}/{inc['id']}/participants/{b.id}", json={"role": "COMMS_LEAD"}, headers=auth(a)
+    )
     assert ok.json()["role"] == "COMMS_LEAD"

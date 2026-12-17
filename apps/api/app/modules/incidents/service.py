@@ -315,5 +315,7 @@ def list_query(
     return stmt
 
 
-def list_incidents(session: Session, params: PageParams, **filters: Any) -> tuple[list[Incident], int]:
+def list_incidents(
+    session: Session, params: PageParams, **filters: Any
+) -> tuple[list[Incident], int]:
     return paginate(session, list_query(**filters), params)

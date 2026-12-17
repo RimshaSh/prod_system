@@ -56,8 +56,9 @@ def is_commander(session: Session, incident_id: int, user: User) -> bool:
 
 def assert_commander(session: Session, incident_id: int, user: User) -> None:
     if not is_commander(session, incident_id, user):
-        raise Forbidden("Only the Incident Commander or an admin can do this",
-                        code="NOT_INCIDENT_COMMANDER")
+        raise Forbidden(
+            "Only the Incident Commander or an admin can do this", code="NOT_INCIDENT_COMMANDER"
+        )
 
 
 def is_active_participant(session: Session, incident_id: int, user_id: int) -> bool:

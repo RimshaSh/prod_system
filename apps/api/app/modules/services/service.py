@@ -138,9 +138,7 @@ def archive_service(session: Session, service_id: int) -> Service:
     if svc.is_archived:
         return svc
     if open_incidents_for(session, svc.id):
-        raise BusinessRuleViolation(
-            "Service has open incidents", code="SERVICE_HAS_OPEN_INCIDENTS"
-        )
+        raise BusinessRuleViolation("Service has open incidents", code="SERVICE_HAS_OPEN_INCIDENTS")
     svc.is_archived = True
     session.flush()
     return svc

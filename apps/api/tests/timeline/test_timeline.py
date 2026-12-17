@@ -145,7 +145,9 @@ def test_TL_TC_15_note_limits(client: TestClient, setup, msg: str) -> None:  # t
 def test_TL_TC_16_author_deletes_note(client: TestClient, setup) -> None:  # type: ignore[no-untyped-def]
     u, inc = setup
     note = _note(client, u, inc["id"]).json()
-    res = client.delete(f"/api/v1/incidents/{inc['id']}/timeline/notes/{note['id']}", headers=auth(u))
+    res = client.delete(
+        f"/api/v1/incidents/{inc['id']}/timeline/notes/{note['id']}", headers=auth(u)
+    )
     assert res.status_code == 204
     entries = timeline(client, u, inc["id"])
     deleted = next(e for e in entries if e["id"] == note["id"])

@@ -70,7 +70,7 @@ def auth(user: User) -> dict[str, str]:
 # ---------------------------------------------------------------------------
 def make_service(
     db: Session, name: str | None = None, *, archived: bool = False, tier: int = 2
-) -> "Service":
+) -> Service:
     from app.modules.services.models import Service
 
     svc = Service(name=name or f"svc-{next(_seq)}", tier=tier, is_archived=archived)
@@ -80,7 +80,7 @@ def make_service(
 
 
 def declare(
-    client: "TestClient",
+    client: TestClient,
     user: User,
     *,
     service_ids: list[int],
@@ -103,8 +103,12 @@ def declare(
 
 
 def set_status(
-    client: "TestClient", user: User, incident: dict, status: str, **extra: object  # type: ignore[type-arg]
-) -> "Response":
+    client: TestClient,
+    user: User,
+    incident: dict,
+    status: str,
+    **extra: object,  # type: ignore[type-arg]
+) -> Response:
     cur = client.get(f"/api/v1/incidents/{incident['id']}", headers=auth(user)).json()
     return client.patch(
         f"/api/v1/incidents/{incident['id']}/status",
@@ -113,7 +117,7 @@ def set_status(
     )
 
 
-def timeline(client: "TestClient", user: User, incident_id: int, **params: object) -> list[dict]:  # type: ignore[type-arg]
+def timeline(client: TestClient, user: User, incident_id: int, **params: object) -> list[dict]:  # type: ignore[type-arg]
     res = client.get(f"/api/v1/incidents/{incident_id}/timeline", params=params, headers=auth(user))
     assert res.status_code == 200, res.text
     return res.json()  # type: ignore[no-any-return]
