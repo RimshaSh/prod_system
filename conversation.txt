@@ -165,3 +165,20 @@ Next: plan.md -> user review.
   locally per phase and pushed only after the final review.
 
 Waiting for: review and approval of plan.md.
+
+----------------------------------------------------------------
+[2026-12-17] TURN 4: USER (via AskUserQuestion)
+----------------------------------------------------------------
+- Build order -> backend first, then UI (recommended)
+- Git flow -> commit per phase, push after final review (recommended)
+- Demo data -> full demo seed (recommended)
+- Approve plan.md? -> APPROVE
+
+----------------------------------------------------------------
+[2026-12-17] TURN 4: ASSISTANT
+----------------------------------------------------------------
+- Marked plan.md as Approved and recorded the decisions.
+- Minor decision: code lives on a local-only 'develop' branch, so
+  pushing docs and conversation.txt from 'main' never pushes code early.
+  After final review: merge develop -> main and push.
+- Starting Phase 0 (boilerplate).
