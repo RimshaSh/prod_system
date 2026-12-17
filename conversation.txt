@@ -182,3 +182,46 @@ Waiting for: review and approval of plan.md.
   pushing docs and conversation.txt from 'main' never pushes code early.
   After final review: merge develop -> main and push.
 - Starting Phase 0 (boilerplate).
+
+----------------------------------------------------------------
+[2026-12-17] TURN 4 (continued): ASSISTANT. Step 6: Phase 0 + Phase 1
+----------------------------------------------------------------
+Phase 0 (boilerplate) is done and committed on the local 'develop'
+branch (not pushed):
+- docker-compose (db / api / web), .env.example, .gitignore, an init
+  script that creates the incident_test database.
+- API: FastAPI app factory, pydantic-settings config, SQLAlchemy engine
+  and session, Alembic, pytest harness (real Postgres test database,
+  TRUNCATE after each test).
+- Web: Vite + React 18 + TS + Tailwind + Router + TanStack Query +
+  Vitest/RTL, with a layout shell.
+- Issues found and fixed:
+  * A native PostgreSQL service already uses host port 5432 on this
+    machine, so the Docker database is mapped to host port 5433
+    (DB_HOST_PORT).
+  * Vitest 2 bundled Vite 5 while the app uses Vite 6 (type error), so
+    Vitest was upgraded to 3.
+
+Phase 1 (core, auth, users) is done and committed on develop:
+- core: domain event bus (IN_TX and AFTER_COMMIT; after-commit
+  callbacks run through SQLAlchemy session events and are discarded on
+  rollback), error envelope, bcrypt and JWT, pagination, in-memory rate
+  limiter.
+- auth: register (first user becomes ADMIN, guarded by an advisory
+  lock), login, refresh rotation with reuse detection, logout, me, login
+  rate limit.
+- users: list and search, role change, deactivate and activate
+  (self-modification and last-admin guards, sessions revoked), teams.
+- Result: 66 tests passing (CORE-TC, AUTH-TC, USR-TC), ruff and mypy
+  clean, 97% coverage.
+
+Minor decisions taken by Claude:
+- Passwords are SHA-256 pre-hashed before bcrypt, so all 128 characters
+  count (bcrypt otherwise ignores everything after 72 bytes). Added
+  test CORE-TC-03b.
+- Explicit session.commit() in handlers instead of relying on how
+  FastAPI runs yield-dependency teardown.
+- Hand-written rate limiter instead of slowapi (simpler, testable).
+- BCRYPT_ROUNDS setting (12 in production, 4 in tests).
+
+Next: Phase 2 (services, timeline, participants, incidents).
