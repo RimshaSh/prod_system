@@ -86,3 +86,34 @@ Decisions asked of the user:
 3. Tailwind CSS, or a component library (MUI)
 
 Waiting for: review and approval of architecture.md.
+
+----------------------------------------------------------------
+[2026-12-17] TURN 3: USER
+----------------------------------------------------------------
+Asked for each decision to be put through the AskUserQuestion tool
+(selectable options, recommendation first, short summaries), followed by
+a final "Approve architecture.md?" question (Approve / Request changes).
+
+----------------------------------------------------------------
+[2026-12-17] TURN 3: ASSISTANT
+----------------------------------------------------------------
+Questions asked and the user's answers:
+1. Tech stack -> Python FastAPI + React
+   (Claude had recommended the TypeScript full stack)
+2. Location of spec and test-case files -> top-level modules/<module>/
+   folder (Claude had recommended next to the code)
+3. Styling -> Tailwind CSS (Claude's recommendation)
+
+Actions:
+- Rewrote architecture.md for the chosen stack: FastAPI + Pydantic v2 +
+  SQLAlchemy 2.0 (sync) + Alembic + PostgreSQL 16; native WebSockets;
+  React 18 + Vite + TS + TanStack Query + Tailwind; TS types generated
+  from OpenAPI; pytest + TestClient; ruff and mypy; Docker Compose.
+  Added a decisions log.
+- Minor decisions taken by Claude: sync SQLAlchemy, native WebSockets,
+  TS types generated from OpenAPI.
+- Final question "Approve architecture.md?" -> user selected APPROVE.
+- Marked architecture.md as Approved and pushed it with this log.
+
+Next: step 3 (module folders) and step 4 (spec.md and test-cases.md for
+each module).
