@@ -53,3 +53,36 @@ Open questions for the user (major decisions):
    only warn?
 
 Waiting for: review of requirement.md.
+
+----------------------------------------------------------------
+[2026-12-17] TURN 2: USER
+----------------------------------------------------------------
+"approved requirement.md"
+
+----------------------------------------------------------------
+[2026-12-17] TURN 2: ASSISTANT
+----------------------------------------------------------------
+Actions:
+- Marked requirement.md as Approved. Replaced the open questions with the
+  resolved decisions (the recommendations were accepted with the
+  approval):
+  1. No Slack, email or paging in v1; the event bus keeps them easy to
+     add later.
+  2. Email/password auth; SSO in v2.
+  3. Viewers log in read-only; no public status page.
+  4. Open mitigation items block resolving; the IC can override, and the
+     override is recorded on the timeline.
+- Pushed requirement.md and conversation.txt.
+- Drafted architecture.md: three stack options compared (TypeScript/
+  Express, FastAPI, Spring Boot), with Option A recommended. Covers the
+  modular monolith with a domain event bus, Socket.IO real time, the
+  data model, API conventions, security, testing and Docker Compose.
+  11 modules plus shared core.
+
+Decisions asked of the user:
+1. Tech stack: A (recommended) / B / C
+2. Location of spec and test-case files: next to the code (recommended),
+   or a top-level modules/ folder
+3. Tailwind CSS, or a component library (MUI)
+
+Waiting for: review and approval of architecture.md.
