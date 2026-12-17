@@ -1,12 +1,15 @@
 import { NavLink, Outlet } from "react-router-dom";
-
-const links = [
-  { to: "/", label: "Dashboard", end: true },
-  { to: "/incidents", label: "Incidents" },
-  { to: "/services", label: "Services" },
-];
+import { useAuth } from "../lib/auth";
 
 export default function Layout() {
+  const { user, logout } = useAuth();
+  const links = [
+    { to: "/", label: "Dashboard", end: true },
+    { to: "/incidents", label: "Incidents" },
+    { to: "/services", label: "Services" },
+    ...(user && user.role !== "VIEWER" ? [{ to: "/my-actions", label: "My Actions" }] : []),
+    ...(user?.role === "ADMIN" ? [{ to: "/admin/users", label: "Users" }] : []),
+  ];
   return (
     <div className="min-h-screen">
       <header className="bg-slate-900 text-white">
@@ -17,13 +20,21 @@ export default function Layout() {
               key={l.to}
               to={l.to}
               end={l.end}
-              className={({ isActive }) =>
-                isActive ? "font-semibold text-white" : "text-slate-300 hover:text-white"
-              }
+              className={({ isActive }) => (isActive ? "font-semibold text-white" : "text-slate-300 hover:text-white")}
             >
               {l.label}
             </NavLink>
           ))}
+          {user && (
+            <div className="ml-auto flex items-center gap-3 text-sm">
+              <span className="text-slate-300">
+                {user.name} · {user.role}
+              </span>
+              <button onClick={() => void logout()} className="text-slate-300 hover:text-white">
+                Log out
+              </button>
+            </div>
+          )}
         </nav>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6">
